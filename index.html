@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronosCalc | Professional Age Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #e2e8f0;
+            --border-radius: 12px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        }
+
+        .calculator-card {
+            padding: 40px;
+        }
+
+        .results-card {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-field {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--secondary);
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-field i {
+            position: absolute;
+            right: 16px;
+            top: 42px;
+            color: var(--secondary);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 16px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        button i {
+            margin-right: 8px;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            display: none;
+        }
+
+        .error-message i {
+            margin-right: 8px;
+        }
+
+        .result-section {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            color: var(--secondary);
+            padding: 40px 20px;
+        }
+
+        .result-placeholder i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--gray);
+        }
+
+        .result-content {
+            display: none;
+        }
+
+        .age-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .age-box {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 25px 15px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .age-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .age-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .age-label {
+            font-size: 14px;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .additional-info {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--secondary);
+            font-size: 14px;
+            border-top: 1px solid var(--gray);
+            padding-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--gray);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-date {
+            font-weight: 500;
+        }
+
+        .history-age {
+            color: var(--secondary);
+            font-size: 14px;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 30px;
+            color: var(--secondary);
+        }
+
+        .empty-history i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: var(--gray);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card calculator-card">
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <div>
+                    <h1>ChronosCalc</h1>
+                    <div class="subtitle">Professional Age Calculator</div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    Date of Birth
+                </div>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="day">Day</label>
+                        <input type="number" id="day" placeholder="DD" min="1" max="31">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="input-field">
+                        <label for="month">Month</label>
+                        <select id="month">
+                            <option value="">Select Month</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="input-field">
+                        <label for="year">Year</label>
+                        <input type="number" id="year" placeholder="YYYY" min="1900" max="2023">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="include-time">
+                    <label for="include-time">Include time of birth for more precise calculation</label>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-cog"></i>
+                    Calculation Options
+                </div>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="calculation-date">Calculate as of</label>
+                        <input type="date" id="calculation-date">
+                    </div>
+                    <div class="input-field">
+                        <label for="output-format">Output Format</label>
+                        <select id="output-format">
+                            <option value="standard">Years, Months, Days</option>
+                            <option value="decimal">Decimal Years</option>
+                            <option value="total-days">Total Days</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="error-message" id="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="error-text">Please enter a valid date</span>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-secondary" id="reset-btn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+                <button class="btn-primary" id="calculate-btn">
+                    <i class="fas fa-calculator"></i> Calculate Age
+                </button>
+            </div>
+        </div>
+
+        <div class="card results-card">
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div>
+                    <h1>Results</h1>
+                    <div class="subtitle">Your age analysis</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="age">Age</div>
+                <div class="tab" data-tab="history">History</div>
+            </div>
+
+            <div class="tab-content active" id="age-tab">
+                <div class="result-placeholder" id="result-placeholder">
+                    <i class="far fa-clock"></i>
+                    <h3>Your Age Will Appear Here</h3>
+                    <p>Enter your date of birth and click "Calculate Age" to see results</p>
+                </div>
+
+                <div class="result-content" id="result-content">
+                    <div class="age-display">
+                        <div class="age-box">
+                            <div class="age-value" id="years">0</div>
+                            <div class="age-label">Years</div>
+                        </div>
+                        <div class="age-box">
+                            <div class="age-value" id="months">0</div>
+                            <div class="age-label">Months</div>
+                        </div>
+                        <div class="age-box">
+                            <div class="age-value" id="days">0</div>
+                            <div class="age-label">Days</div>
+                        </div>
+                    </div>
+
+                    <div class="additional-info">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Total Days</div>
+                                <div class="info-value" id="total-days">0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Total Months</div>
+                                <div class="info-value" id="total-months">0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Next Birthday</div>
+                                <div class="info-value" id="next-birthday">-</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Birth Day</div>
+                                <div class="info-value" id="birth-day">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="history-tab">
+                <div class="empty-history" id="empty-history">
+                    <i class="far fa-folder-open"></i>
+                    <h3>No Calculation History</h3>
+                    <p>Your previous calculations will appear here</p>
+                </div>
+                <div id="history-list"></div>
+            </div>
+
+            <div class="footer">
+                <p>ChronosCalc &copy; 2023 | Professional Age Calculation Tool</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const dayInput = document.getElementById('day');
+            const monthSelect = document.getElementById('month');
+            const yearInput = document.getElementById('year');
+            const calculationDateInput = document.getElementById('calculation-date');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const errorMessage = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            const resultPlaceholder = document.getElementById('result-placeholder');
+            const resultContent = document.getElementById('result-content');
+            const yearsDisplay = document.getElementById('years');
+            const monthsDisplay = document.getElementById('months');
+            const daysDisplay = document.getElementById('days');
+            const totalDaysDisplay = document.getElementById('total-days');
+            const totalMonthsDisplay = document.getElementById('total-months');
+            const nextBirthdayDisplay = document.getElementById('next-birthday');
+            const birthDayDisplay = document.getElementById('birth-day');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const historyList = document.getElementById('history-list');
+            const emptyHistory = document.getElementById('empty-history');
+
+            // Set default calculation date to today
+            const today = new Date();
+            calculationDateInput.valueAsDate = today;
+
+            // Load calculation history from localStorage
+            let calculationHistory = JSON.parse(localStorage.getItem('ageCalculatorHistory')) || [];
+
+            // Event Listeners
+            calculateBtn.addEventListener('click', calculateAge);
+            resetBtn.addEventListener('click', resetForm);
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+
+            // Allow Enter key to trigger calculation
+            document.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    calculateAge();
+                }
+            });
+
+            // Functions
+            function calculateAge() {
+                // Reset error message
+                hideError();
+                
+                const day = parseInt(dayInput.value);
+                const month = parseInt(monthSelect.value);
+                const year = parseInt(yearInput.value);
+                
+                // Validate inputs
+                if (isNaN(day) || isNaN(month) || isNaN(year)) {
+                    showError("Please enter valid values for all date fields");
+                    return;
+                }
+                
+                if (day < 1 || day > 31) {
+                    showError("Please enter a valid day (1-31)");
+                    return;
+                }
+                
+                if (month < 1 || month > 12) {
+                    showError("Please select a valid month");
+                    return;
+                }
+                
+                if (year < 1900 || year > today.getFullYear()) {
+                    showError(`Please enter a valid year (1900-${today.getFullYear()})`);
+                    return;
+                }
+                
+                // Check if the date is valid
+                const birthDate = new Date(year, month - 1, day);
+                if (birthDate.getDate() !== day || birthDate.getMonth() !== month - 1 || birthDate.getFullYear() !== year) {
+                    showError("Please enter a valid date");
+                    return;
+                }
+                
+                // Get calculation date
+                let calcDate = new Date(calculationDateInput.value);
+                if (isNaN(calcDate.getTime())) {
+                    calcDate = new Date(); // Default to today
+                }
+                
+                // Check if birth date is in the future relative to calculation date
+                if (birthDate > calcDate) {
+                    showError("Birth date cannot be in the future relative to calculation date");
+                    return;
+                }
+                
+                // Calculate age
+                let years = calcDate.getFullYear() - birthDate.getFullYear();
+                let months = calcDate.getMonth() - birthDate.getMonth();
+                let days = calcDate.getDate() - birthDate.getDate();
+                
+                // Adjust for negative days or months
+                if (days < 0) {
+                    months--;
+                    // Get days in the previous month
+                    const lastMonth = new Date(calcDate.getFullYear(), calcDate.getMonth(), 0);
+                    days += lastMonth.getDate();
+                }
+                
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+                
+                // Calculate total days and months
+                const timeDiff = calcDate.getTime() - birthDate.getTime();
+                const totalDays = Math.floor(timeDiff / (1000 * 3600 * 24));
+                const totalMonths = Math.floor(totalDays / 30.436875); // Average month length
+                
+                // Calculate next birthday
+                const nextBirthday = new Date(calcDate.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+                if (nextBirthday < calcDate) {
+                    nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
+                }
+                const nextBirthdayFormatted = nextBirthday.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                // Get birth day of week
+                const birthDay = birthDate.toLocaleDateString('en-US', { weekday: 'long' });
+                
+                // Display the result
+                yearsDisplay.textContent = years;
+                monthsDisplay.textContent = months;
+                daysDisplay.textContent = days;
+                totalDaysDisplay.textContent = totalDays.toLocaleString();
+                totalMonthsDisplay.textContent = totalMonths.toLocaleString();
+                nextBirthdayDisplay.textContent = nextBirthdayFormatted;
+                birthDayDisplay.textContent = birthDay;
+                
+                // Show results
+                resultPlaceholder.style.display = 'none';
+                resultContent.style.display = 'block';
+                
+                // Save to history
+                saveToHistory(birthDate, calcDate, {years, months, days, totalDays, totalMonths});
+            }
+            
+            function saveToHistory(birthDate, calcDate, ageData) {
+                const historyItem = {
+                    birthDate: birthDate.toISOString(),
+                    calcDate: calcDate.toISOString(),
+                    age: ageData,
+                    timestamp: new Date().toISOString()
+                };
+                
+                calculationHistory.unshift(historyItem);
+                
+                // Keep only last 10 items
+                if (calculationHistory.length > 10) {
+                    calculationHistory = calculationHistory.slice(0, 10);
+                }
+                
+                localStorage.setItem('ageCalculatorHistory', JSON.stringify(calculationHistory));
+                updateHistoryDisplay();
+            }
+            
+            function updateHistoryDisplay() {
+                if (calculationHistory.length === 0) {
+                    emptyHistory.style.display = 'block';
+                    historyList.innerHTML = '';
+                    return;
+                }
+                
+                emptyHistory.style.display = 'none';
+                
+                historyList.innerHTML = calculationHistory.map(item => {
+                    const birthDate = new Date(item.birthDate);
+                    const calcDate = new Date(item.calcDate);
+                    
+                    return `
+                        <div class="history-item">
+                            <div>
+                                <div class="history-date">${birthDate.toLocaleDateString()}</div>
+                                <div class="history-age">${item.age.years}y ${item.age.months}m ${item.age.days}d</div>
+                            </div>
+                            <div>
+                                <small>${calcDate.toLocaleDateString()}</small>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            function switchTab(tabId) {
+                // Update tabs
+                tabs.forEach(tab => {
+                    if (tab.getAttribute('data-tab') === tabId) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+                
+                // Update tab contents
+                tabContents.forEach(content => {
+                    if (content.id === `${tabId}-tab`) {
+                        content.classList.add('active');
+                    } else {
+                        content.classList.remove('active');
+                    }
+                });
+                
+                // If switching to history tab, update the display
+                if (tabId === 'history') {
+                    updateHistoryDisplay();
+                }
+            }
+            
+            function resetForm() {
+                dayInput.value = '';
+                monthSelect.value = '';
+                yearInput.value = '';
+                calculationDateInput.valueAsDate = today;
+                hideError();
+                resultPlaceholder.style.display = 'block';
+                resultContent.style.display = 'none';
+            }
+            
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'flex';
+            }
+            
+            function hideError() {
+                errorMessage.style.display = 'none';
+            }
+            
+            // Initialize
+            updateHistoryDisplay();
+        });
+    </script>
+</body>
+</html>
